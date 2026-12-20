@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ابر تحلیلگر</title>
+<title>روند</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/Vazirmatn-font-face.css">
 <style>
@@ -92,6 +92,8 @@
   ::selection{background:rgba(224,178,90,.35)}
   .price{text-shadow:0 0 26px rgba(224,178,90,.18)}
   #errBox .err{color:#ffd7d2}
+  .why{font-size:13.5px;line-height:1.85;background:linear-gradient(90deg,rgba(224,178,90,.12),var(--gap-surface-2) 60%);border:1px solid var(--gap-border);border-right:3px solid var(--gap-accent);border-radius:9px;padding:9px 11px}
+  .why b{color:#f0d9a6}
 </style>
 </head>
 <body>
@@ -100,8 +102,16 @@
   <div class="brand">
     <div class="logo">◆</div>
     <div>
-      <h1>ابر تحلیلگر</h1>
-      <span>تحلیل تکنیکال XAUT تومانی — سیگنال لانگ/شورت</span>
+      <h1>روند</h1>
+      <span>تحلیل تکنیکال بازار جهانی — سیگنال لانگ/شورت</span>
+    </div>
+  </div>
+
+  <div class="row" style="justify-content:space-between">
+    <div class="seg" id="symSeg" style="flex:1;max-width:340px">
+      <button data-sym="XAUTUSDT" class="on">XAUT</button>
+      <button data-sym="SOLUSDT">SOL</button>
+      <button data-sym="ARBUSDT">ARB</button>
     </div>
   </div>
 
@@ -117,7 +127,7 @@
   <div class="card" id="headCard">
     <div class="row" style="justify-content:space-between;align-items:flex-end">
       <div>
-        <div class="muted" id="symLabel">XAUT / تومان (XAUTTMN)</div>
+        <div class="muted" id="symLabel">XAUT / USDT</div>
         <div class="price" id="lastPrice">—</div>
         <div class="chg" id="chg">—</div>
       </div>
@@ -134,16 +144,23 @@
     </div>
     <div class="grid" id="sigLevels"></div>
     <div class="row" style="margin-top:12px;gap:10px">
-      <label class="muted" style="flex:1;min-width:120px">سرمایه (تومان)
-        <input id="capital" type="text" inputmode="numeric" value="۱۰٬۰۰۰٬۰۰۰" style="width:100%;margin-top:4px">
+      <label class="muted" style="flex:1;min-width:120px">سرمایه (USDT)
+        <input id="capital" type="text" inputmode="numeric" value="۱٬۰۰۰" style="width:100%;margin-top:4px">
       </label>
       <label class="muted" style="flex:1;min-width:120px">اهرم
         <input id="lev" type="number" inputmode="decimal" value="5" min="1" max="50" style="width:100%;margin-top:4px">
       </label>
     </div>
     <div class="grid" id="sigCalc" style="margin-top:10px"></div>
+    <div class="why" id="whyText" style="margin-top:10px"></div>
     <div class="muted" id="sigWarn" style="margin-top:10px"></div>
     <div class="muted" id="rateNote" style="margin-top:8px"></div>
+  </div>
+
+  <div class="card" id="mtfCard">
+    <h2>تأیید تایم‌فریم بالاتر (۴ ساعته)</h2>
+    <div class="grid" id="mtfGrid"></div>
+    <div class="muted" id="mtfNote" style="margin-top:8px"></div>
   </div>
 
   <div class="card">
@@ -175,28 +192,35 @@
     <div class="grid" id="stats"></div>
   </div>
 
+  <div class="card" id="btCard">
+    <h2>آمار تحلیل‌ها — کدام روش به‌صرفه‌تر است</h2>
+    <div class="grid" id="btGrid"></div>
+    <div class="muted" id="btNote" style="margin-top:8px"></div>
+    <ul class="reasons" id="btMethods" style="margin-top:10px"></ul>
+  </div>
+
   </div>
 
   <div class="card">
     <h2>منبع داده</h2>
     <div class="row">
       <select id="source" style="flex:1;min-width:160px">
-        <option value="nobitex">نوبیتکس — XAUT/IRT (تومانی)</option>
-        <option value="csv">فایل CSV تومانی</option>
+        <option value="nobitex">نوبیتکس — بازار جهانی (USDT)</option>
+        <option value="csv">فایل CSV (USDT)</option>
       </select>
       <button class="act" id="loadBtn">بارگذاری</button>
     </div>
-    <div class="muted" style="margin-top:8px">داده فقط از بازار <b>تومانی XAUT/IRT</b> خوانده می‌شود؛ همان قیمتی که روی آن معامله می‌کنی. هیچ نرخ دلاری در کار نیست و چیزی وارد نمی‌کنی. اگر اتصال برقرار نشد، فایل CSV تومانی بارگذاری کن.</div>
+    <div class="muted" style="margin-top:8px">داده از <b>نمودار جهانی نوبیتکس</b> (جفت‌ارزهای USDT) خوانده می‌شود: XAUT/USDT، SOL/USDT و ARB/USDT. قیمت‌ها به دلار تتر است و هیچ تبدیل تومانی در کار نیست. اگر اتصال برقرار نشد، فایل CSV بارگذاری کن.</div>
     <div id="csvBox" style="display:none;margin-top:10px">
       <input type="file" id="csvFile" accept=".csv,.txt">
-      <div class="muted" style="margin-top:6px">ستون‌ها: زمان، open، high، low، close، volume (با کاما یا تب) — قیمت‌ها تومانی. زمان می‌تواند میلی‌ثانیه یا تاریخ ISO باشد.</div>
+      <div class="muted" style="margin-top:6px">ستون‌ها: زمان، open، high، low، close، volume (با کاما یا تب) — قیمت‌ها به USDT. زمان می‌تواند میلی‌ثانیه یا تاریخ ISO باشد.</div>
     </div>
     <div id="errBox"></div>
   </div>
 
   <div class="card empty" id="emptyCard">
-    <p>برای دیدن تحلیل XAUT، داده را بارگذاری کن.</p>
-    <button class="act primary" id="emptyLoad">بارگذاری داده XAUT</button>
+    <p>برای دیدن تحلیل، داده را بارگذاری کن.</p>
+    <button class="act primary" id="emptyLoad">بارگذاری داده</button>
   </div>
 
 </div>
@@ -206,10 +230,11 @@
   'use strict';
   const $ = s => document.querySelector(s);
   const fa = n => Number(n).toLocaleString('fa-IR', {maximumFractionDigits: 4});
-  const faPrice = n => Number(n).toLocaleString('fa-IR', {maximumFractionDigits: 0}) + ' تومان';
+  const fa1 = n => Number(n).toLocaleString('fa-IR', {maximumFractionDigits: 1});
+  const faPrice = n => Number(n).toLocaleString('fa-IR', {maximumFractionDigits: n>=100 ? 2 : 4}) + ' USDT';
   const parseNum = v => Number(String(v).replace(/[۰-۹]/g, d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,'')) || 0;
 
-  let state = { tf: '15m', candles: [], source: 'nobitex', symbol: 'XAUT/IRT', funding: null, rate: null, rateSrc: '' };
+  let state = { tf: '15m', candles: [], source: 'nobitex', symbol: 'XAUTUSDT', funding: null, rate: null, rateSrc: '', mtf: null };
 
   // ---------- helpers ----------
   function sma(arr, p){
@@ -273,7 +298,7 @@
     const res = tf==='1h' ? 60 : 15;
     const to = Math.floor(Date.now()/1000);
     const from = to - res*60*300;
-    return `https://apiv2.nobitex.ir/market/udf/history?symbol=XAUTIRT&resolution=${res}&from=${from}&to=${to}`;
+    return `https://apiv2.nobitex.ir/market/udf/history?symbol=${state.symbol}&resolution=${res}&from=${from}&to=${to}`;
   }
   // مسیرهای دسترسی: مستقیم، سپس چند واسط عمومی برای دور زدن محدودیت CORS مرورگر
   function routes(u){
@@ -316,6 +341,31 @@
   }
   const FETCHERS = {nobitex:fetchNobitex};
 
+  // روند تایم‌فریم بالاتر (۴ ساعته) برای تأیید سیگنال
+  async function fetchMtf(){
+    state.mtf = {symbol: state.symbol, dir: 0, price: null, ema50: null, slope: 0, bars: 0};
+    try{
+      const res=240, to=Math.floor(Date.now()/1000), from=to-res*60*300;
+      const u=`https://apiv2.nobitex.ir/market/udf/history?symbol=${state.symbol}&resolution=${res}&from=${from}&to=${to}`;
+      for(const rr of routes(u)){
+        try{
+          const resp=await withTimeout(fetch(rr,{cache:'no-store'}), 10000);
+          if(!resp.ok) continue;
+          const txt=await resp.text();
+          let j=null; try{ j=JSON.parse(txt); }catch(_){}
+          const cc=parseUdf(j);
+          if(!cc || cc.length<60) continue;
+          const cl=cc.map(k=>k.c), e50=ema(cl,50), k=cl.length-1, e=e50[k];
+          if(e==null) continue;
+          const sl=(k>=6 && e50[k-6]) ? (e-e50[k-6])/e50[k-6]*100 : 0;
+          const dir = (cl[k]>e && sl>0.05) ? 1 : (cl[k]<e && sl<-0.05) ? -1 : 0;
+          state.mtf={symbol:state.symbol, dir, price:cl[k], ema50:e, slope:sl, bars:cc.length};
+          return;
+        }catch(_){}
+      }
+    }catch(_){}
+  }
+
   function parseCSV(text){
     const lines = text.trim().split(/\r?\n/).filter(Boolean);
     const out = [];
@@ -345,13 +395,14 @@
       if (!c || c.length < 60) throw new Error('کندل کافی نبود');
       state.candles = c;
       state.source = 'nobitex';
-      state.rate = null; state.rateSrc = 'مستقیم تومانی — بدون تبدیل';
+      state.rate = null; state.rateSrc = 'بازار جهانی USDT — بدون تبدیل';
       state.funding = null;
+      await fetchMtf();
       render();
       setLoading(false);
       return;
     }catch(e){
-      $('#errBox').innerHTML = `<div class="err">دریافت داده از نوبیتکس ناموفق بود (${e && e.message ? e.message : 'خطای شبکه'}). معمولاً یعنی مرورگر جلوی درخواست مستقیم به apiv2.nobitex.ir را می‌گیرد. دوباره تلاش کن؛ اگر باز هم نشد فایل CSV تومانی بارگذاری کن.</div>`;
+      $('#errBox').innerHTML = `<div class="err">دریافت داده از نمودار جهانی نوبیتکس ناموفق بود (${e && e.message ? e.message : 'خطای شبکه'}). معمولاً یعنی مرورگر جلوی درخواست مستقیم به apiv2.nobitex.ir را می‌گیرد. دوباره تلاش کن؛ اگر باز هم نشد فایل CSV بارگذاری کن.</div>`;
     }
     setLoading(false);
   }
@@ -361,97 +412,285 @@
   }
 
   // ---------- analysis ----------
+  function adx(c, p=14){
+    const n=c.length;
+    const tr=new Array(n).fill(0), pdm=new Array(n).fill(0), ndm=new Array(n).fill(0);
+    for(let i=1;i<n;i++){
+      const up=c[i].h-c[i-1].h, dn=c[i-1].l-c[i].l;
+      pdm[i]=(up>dn && up>0)?up:0;
+      ndm[i]=(dn>up && dn>0)?dn:0;
+      tr[i]=Math.max(c[i].h-c[i].l, Math.abs(c[i].h-c[i-1].c), Math.abs(c[i].l-c[i-1].c));
+    }
+    const out={adx:new Array(n).fill(null), pdi:new Array(n).fill(null), mdi:new Array(n).fill(null)};
+    let str=0, sp=0, sn=0, adxv=null;
+    for(let i=1;i<n;i++){
+      if(i<=p){ str+=tr[i]; sp+=pdm[i]; sn+=ndm[i]; if(i<p) continue; str/=p; sp/=p; sn/=p; }
+      else { str=str-str/p+tr[i]; sp=sp-sp/p+pdm[i]; sn=sn-sn/p+ndm[i]; }
+      const pdi=str?100*sp/str:0, mdi=str?100*sn/str:0;
+      out.pdi[i]=pdi; out.mdi[i]=mdi;
+      const dx=(pdi+mdi)?100*Math.abs(pdi-mdi)/(pdi+mdi):0;
+      adxv = adxv==null ? dx : (adxv*(p-1)+dx)/p;
+      out.adx[i]=adxv;
+    }
+    return out;
+  }
+
+  // ساختار بازار: سقف/کف‌های سوئینگ و شکست ساختار (BOS / CHoCH)
+  function structure(c, k=3){
+    const n=c.length;
+    const piv=[];
+    for(let i=k;i<n-k;i++){
+      let isH=true, isL=true;
+      for(let j=i-k;j<=i+k;j++){
+        if(j===i) continue;
+        if(c[j].h>=c[i].h) isH=false;
+        if(c[j].l<=c[i].l) isL=false;
+      }
+      if(isH) piv.push({i, t:'H', p:c[i].h});
+      if(isL) piv.push({i, t:'L', p:c[i].l});
+    }
+    piv.sort((a,b)=>a.i-b.i);
+    const events=new Array(n).fill(null), dirAt=new Array(n).fill(0);
+    let trend=0, refH=null, refL=null, pi=0;
+    for(let i=0;i<n;i++){
+      while(pi<piv.length && piv[pi].i<=i-k){
+        const s=piv[pi++];
+        if(s.t==='H') refH=s.p; else refL=s.p;
+      }
+      if(refH!=null && c[i].c>refH){
+        events[i]={type: trend<0?'CHoCH':'BOS', dir:'up', level:refH};
+        trend=1; refH=null;
+      } else if(refL!=null && c[i].c<refL){
+        events[i]={type: trend>0?'CHoCH':'BOS', dir:'down', level:refL};
+        trend=-1; refL=null;
+      }
+      dirAt[i]=trend;
+    }
+    return {events, dirAt};
+  }
+
+  // واگرایی RSI در پنجره‌ی ۶۰ کندل تا کندل end
+  function divergence(c, r, end, look=60){
+    const start=Math.max(0, end-look+1);
+    const ph=[], pl=[];
+    for(let i=start+2;i<=end-2;i++){
+      if(r[i]==null) continue;
+      let isH=true, isL=true;
+      for(let j=i-2;j<=i+2;j++){
+        if(j===i) continue;
+        if(c[j].h>=c[i].h) isH=false;
+        if(c[j].l<=c[i].l) isL=false;
+      }
+      if(isH) ph.push({p:c[i].h, r:r[i]});
+      if(isL) pl.push({p:c[i].l, r:r[i]});
+    }
+    let bull=false, bear=false;
+    if(pl.length>=2){ const a=pl[pl.length-2], b=pl[pl.length-1]; if(b.p<a.p && b.r>a.r+1) bull=true; }
+    if(ph.length>=2){ const a=ph[ph.length-2], b=ph[ph.length-1]; if(b.p>a.p && b.r<a.r-1) bear=true; }
+    return {bull, bear};
+  }
+
+  // امتیازدهی مشترک برای تحلیل زنده و آمار تاریخی
+  function scoreAt(c, ind, i, mtfDir, dv){
+    const price=c[i].c, m20=ind.ma20[i], m50=ind.ma50[i];
+    let score=50; const f={};
+    if(m20!=null && m50!=null){
+      if(price>m20 && m20>m50){ score+=18; f.ma=1; }
+      else if(price<m20 && m20<m50){ score-=18; f.ma=-1; }
+      else if(price>m20){ score+=8; }
+      else { score-=8; }
+      const dist=(price-m20)/m20*100;
+      if(dist>2.5) score-=6; else if(dist<-2.5) score+=6;
+      const s20 = (i>=10 && ind.ma20[i-10]) ? (m20-ind.ma20[i-10])/ind.ma20[i-10]*100 : 0;
+      if(s20>0.15) score+=6; else if(s20<-0.15) score-=6;
+    }
+    const vr = ind.vma20[i] ? c[i].v/ind.vma20[i] : 1;
+    if(vr>1.5){ score+=6; f.vol=1; } else if(vr<0.6) score-=4;
+    const rv=ind.rsi[i];
+    if(rv!=null){
+      if(rv>70) score-=8; else if(rv<30) score+=8;
+      else if(rv>55){ score+=4; f.rsi=1; } else if(rv<45){ score-=4; f.rsi=-1; }
+    }
+    if(ind.macd.line[i]!=null && ind.macd.sig[i]!=null){
+      if(ind.macd.line[i]>ind.macd.sig[i]){ score+=5; f.macd=1; } else { score-=5; f.macd=-1; }
+    }
+    // رژیم بازار: ADX
+    const ax=ind.adx.adx[i];
+    if(ax!=null){
+      if(ax>25){
+        const d = ind.adx.pdi[i]>ind.adx.mdi[i] ? 1 : -1;
+        f.adx=d; score += d>0?8:-8;
+      } else if(ax<20){
+        f.adx=0; score = 50 + (score-50)*0.75;   // رِنج: امتیاز به میانه نزدیک می‌شود
+      }
+    }
+    // ساختار بازار
+    const ev=ind.struct.events[i];
+    if(ev){
+      f.struct = ev.dir==='up'?1:-1;
+      score += ev.dir==='up' ? (ev.type==='CHoCH'?10:14) : (ev.type==='CHoCH'?-10:-14);
+    } else if(ind.struct.dirAt[i]){ f.struct=ind.struct.dirAt[i]; }
+    // واگرایی
+    const dd = dv || ind.div;
+    if(dd){ if(dd.bull){ score+=8; f.div=1; } if(dd.bear){ score-=8; f.div=-1; } }
+    // تأیید تایم‌فریم بالاتر
+    if(mtfDir){ f.mtf=mtfDir; score += mtfDir>0?10:-10; }
+    return {score: Math.max(0, Math.min(100, Math.round(score))), f};
+  }
+
   function analyze(c){
-    const closes = c.map(k=>k.c);
-    const vols = c.map(k=>k.v);
-    const ma20 = sma(closes,20), ma50 = sma(closes,50);
-    const vma20 = sma(vols,20);
-    const r = rsi(closes,14);
-    const m = macd(closes);
-    const a = atr(c,14);
-    const n = c.length-1;
-    const price = closes[n];
-    const m20 = ma20[n], m50 = ma50[n];
-    const vol = vols[n], vma = vma20[n];
-    const reasons = [];
-    let score = 50;
-
-    // trend structure: higher highs/lows over last 40 bars
-    const seg = c.slice(Math.max(0,n-40), n+1);
-    const hi = Math.max(...seg.map(k=>k.h)), lo = Math.min(...seg.map(k=>k.l));
-    const slope20 = (ma20[n] - ma20[Math.max(0,n-10)]) / ma20[Math.max(0,n-10)] * 100;
-    const slope50 = (ma50[n] - ma50[Math.max(0,n-10)]) / ma50[Math.max(0,n-10)] * 100;
-
-    if (m20!=null && m50!=null){
-      if (price > m20 && m20 > m50){ score += 18; reasons.push(['p','قیمت بالای میانگین ۲۰ و میانگین ۲۰ بالای ۵۰ — ساختار صعودی']); }
-      else if (price < m20 && m20 < m50){ score -= 18; reasons.push(['n','قیمت زیر میانگین ۲۰ و میانگین ۲۰ زیر ۵۰ — ساختار نزولی']); }
-      else if (price > m20){ score += 8; reasons.push(['p','قیمت بالای میانگین ۲۰ ولی میانگین‌ها هنوز مرتب نشده‌اند']); }
-      else { score -= 8; reasons.push(['n','قیمت زیر میانگین ۲۰ ولی میانگین‌ها هنوز نزولی کامل نشده‌اند']); }
-
-      const dist20 = (price - m20)/m20*100;
-      if (dist20 > 2.5){ score -= 6; reasons.push(['z',`فاصله قیمت از میانگین ۲۰ برابر ${fa(dist20)}٪ — احتمال برگشت به میانگین`]); }
-      else if (dist20 < -2.5){ score += 6; reasons.push(['z',`فاصله قیمت از میانگین ۲۰ برابر ${fa(dist20)}٪ — اشباع فروش`]); }
-
-      if (slope20 > 0.15){ score += 6; reasons.push(['p',`شیب میانگین ۲۰ مثبت (${fa(slope20)}٪ در ۱۰ کندل)`]); }
-      else if (slope20 < -0.15){ score -= 6; reasons.push(['n',`شیب میانگین ۲۰ منفی (${fa(slope20)}٪ در ۱۰ کندل)`]); }
-    }
-
-    // volume
+    const closes=c.map(k=>k.c), vols=c.map(k=>k.v);
+    const ma20=sma(closes,20), ma50=sma(closes,50), vma20=sma(vols,20);
+    const r=rsi(closes,14), m=macd(closes), a=atr(c,14);
+    const ad=adx(c,14), st=structure(c,3);
+    const n=c.length-1;
+    const dv=divergence(c, r, n, 60);
+    const ind={ma20, ma50, vma20, rsi:r, macd:m, atr:a, adx:ad, struct:st, div:dv};
+    const price=closes[n];
+    const mtfDir = (state.mtf && state.mtf.symbol===state.symbol) ? state.mtf.dir : 0;
+    const sc=scoreAt(c, ind, n, mtfDir);
+    const score=sc.score, f=sc.f;
+    const m20=ma20[n], m50=ma50[n], vol=vols[n], vma=vma20[n], rv=r[n];
     const vr = vma ? vol/vma : 1;
-    if (vr > 1.5){ score += 6; reasons.push(['p',`حجم ${fa(vr)} برابر میانگین ۲۰ کندل — تأیید حرکت`]); }
-    else if (vr < 0.6){ score -= 4; reasons.push(['z',`حجم ${fa(vr)} برابر میانگین — حرکت بدون تأیید حجم`]); }
+    const reasons=[];
 
-    // RSI
-    const rv = r[n];
-    if (rv != null){
-      if (rv > 70){ score -= 8; reasons.push(['n',`RSI برابر ${fa(rv)} — اشباع خرید`]); }
-      else if (rv < 30){ score += 8; reasons.push(['p',`RSI برابر ${fa(rv)} — اشباع فروش`]); }
-      else if (rv > 55){ score += 4; reasons.push(['p',`RSI برابر ${fa(rv)} — مومنتوم مثبت`]); }
-      else if (rv < 45){ score -= 4; reasons.push(['n',`RSI برابر ${fa(rv)} — مومنتوم منفی`]); }
+    // ---- دلایل، به ترتیب اهمیت ----
+    if(m20!=null && m50!=null){
+      if(price>m20 && m20>m50) reasons.push(['p','قیمت بالای میانگین ۲۰ و میانگین ۲۰ بالای ۵۰ — ساختار صعودی']);
+      else if(price<m20 && m20<m50) reasons.push(['n','قیمت زیر میانگین ۲۰ و میانگین ۲۰ زیر ۵۰ — ساختار نزولی']);
+      else if(price>m20) reasons.push(['p','قیمت بالای میانگین ۲۰ ولی میانگین‌ها هنوز مرتب نشده‌اند']);
+      else reasons.push(['n','قیمت زیر میانگین ۲۰ ولی میانگین‌ها هنوز نزولی کامل نشده‌اند']);
+      const dist20=(price-m20)/m20*100;
+      if(dist20>2.5) reasons.push(['z',`فاصله قیمت از میانگین ۲۰ برابر ${fa1(dist20)}٪ — احتمال برگشت به میانگین`]);
+      else if(dist20<-2.5) reasons.push(['z',`فاصله قیمت از میانگین ۲۰ برابر ${fa1(dist20)}٪ — اشباع فروش`]);
+    }
+    const ev=st.events[n];
+    if(ev){
+      const nm = ev.type==='CHoCH' ? 'تغییر کاراکتر (CHoCH)' : 'شکست ساختار (BOS)';
+      reasons.push([ev.dir==='up'?'p':'n', `${nm} ${ev.dir==='up'?'صعودی':'نزولی'} با عبور از سطح ${faPrice(ev.level)}`]);
+    } else {
+      const d=st.dirAt[n];
+      if(d===1) reasons.push(['p','آخرین شکست ساختار صعودی بوده و ساختار فعلی صعودی است']);
+      else if(d===-1) reasons.push(['n','آخرین شکست ساختار نزولی بوده و ساختار فعلی نزولی است']);
+      else reasons.push(['z','هنوز شکست ساختار معتبری ثبت نشده']);
+    }
+    const ax=ad.adx[n];
+    if(ax!=null){
+      if(ax>25) reasons.push([ad.pdi[n]>ad.mdi[n]?'p':'n', `ADX برابر ${fa1(ax)} — روند قوی، ${ad.pdi[n]>ad.mdi[n]?'غلبه خریداران (DI+ بالاتر)':'غلبه فروشندگان (DI− بالاتر)'}`]);
+      else if(ax<20) reasons.push(['z',`ADX برابر ${fa1(ax)} — بازار رِنج؛ سیگنال‌های پیرو روند کم‌اعتبارند`]);
+      else reasons.push(['z',`ADX برابر ${fa1(ax)} — روند در حال شکل‌گیری`]);
+    }
+    if(vr>1.5) reasons.push(['p',`حجم ${fa1(vr)} برابر میانگین ۲۰ کندل — تأیید حرکت`]);
+    else if(vr<0.6) reasons.push(['z',`حجم ${fa1(vr)} برابر میانگین — حرکت بدون تأیید حجم`]);
+    if(rv!=null){
+      if(rv>70) reasons.push(['n',`RSI برابر ${fa1(rv)} — اشباع خرید`]);
+      else if(rv<30) reasons.push(['p',`RSI برابر ${fa1(rv)} — اشباع فروش`]);
+      else if(rv>55) reasons.push(['p',`RSI برابر ${fa1(rv)} — مومنتوم مثبت`]);
+      else if(rv<45) reasons.push(['n',`RSI برابر ${fa1(rv)} — مومنتوم منفی`]);
+    }
+    if(m.line[n]!=null && m.sig[n]!=null) reasons.push([m.line[n]>m.sig[n]?'p':'n', m.line[n]>m.sig[n]?'MACD بالای خط سیگنال':'MACD زیر خط سیگنال']);
+    if(dv.bull) reasons.push(['p','واگرایی مثبت RSI: قیمت کف پایین‌تر، RSI کف بالاتر']);
+    if(dv.bear) reasons.push(['n','واگرایی منفی RSI: قیمت سقف بالاتر، RSI سقف پایین‌تر']);
+    if(state.mtf && state.mtf.symbol===state.symbol && state.mtf.bars){
+      if(mtfDir>0) reasons.push(['p','تایم‌فریم ۴ ساعته هم صعودی است — سیگنال هم‌جهت با روند بزرگ‌تر']);
+      else if(mtfDir<0) reasons.push(['n','تایم‌فریم ۴ ساعته هم نزولی است — سیگنال هم‌جهت با روند بزرگ‌تر']);
+      else reasons.push(['z','روند ۴ ساعته خنثی است — تأیید تایم‌فریم بالاتر وجود ندارد']);
     }
 
-    // MACD
-    if (m.line[n]!=null && m.sig[n]!=null){
-      if (m.line[n] > m.sig[n]){ score += 5; reasons.push(['p','MACD بالای خط سیگنال']); }
-      else { score -= 5; reasons.push(['n','MACD زیر خط سیگنال']); }
-    }
-
-    // trendline: linear regression over last 60 bars
-    const tl = c.slice(Math.max(0,n-59), n+1);
-    const xs = tl.map((_,i)=>i), ys = tl.map(k=>k.c);
-    const mx = xs.reduce((a,b)=>a+b,0)/xs.length, my = ys.reduce((a,b)=>a+b,0)/ys.length;
+    // ---- خط روند رگرسیون ----
+    const tl=c.slice(Math.max(0,n-59), n+1);
+    const xs=tl.map((_,i)=>i), ys=tl.map(k=>k.c);
+    const mx=xs.reduce((a,b)=>a+b,0)/xs.length, my=ys.reduce((a,b)=>a+b,0)/ys.length;
     let num=0, den=0;
-    for(let i=0;i<xs.length;i++){ num += (xs[i]-mx)*(ys[i]-my); den += (xs[i]-mx)**2; }
-    const slope = den ? num/den : 0;
-    const intercept = my - slope*mx;
-    const trendDir = slope > 0 ? 'صعودی' : slope < 0 ? 'نزولی' : 'خنثی';
+    for(let i=0;i<xs.length;i++){ num+=(xs[i]-mx)*(ys[i]-my); den+=(xs[i]-mx)**2; }
+    const slope=den?num/den:0, intercept=my-slope*mx;
+    const trendDir = slope>0?'صعودی':slope<0?'نزولی':'خنثی';
     const trendPct = my ? slope*tl.length/my*100 : 0;
 
-    score = Math.max(0, Math.min(100, Math.round(score)));
-
     let verdict, vcolor;
-    if (score >= 70){ verdict='سیگنال لانگ'; vcolor='var(--gap-success)'; }
-    else if (score >= 55){ verdict='متمایل به لانگ'; vcolor='var(--gap-success)'; }
-    else if (score > 45){ verdict='بی‌طرف / صبر'; vcolor='var(--gap-text-2)'; }
-    else if (score > 30){ verdict='متمایل به شورت'; vcolor='var(--gap-danger)'; }
+    if(score>=70){ verdict='سیگنال لانگ'; vcolor='var(--gap-success)'; }
+    else if(score>=55){ verdict='متمایل به لانگ'; vcolor='var(--gap-success)'; }
+    else if(score>45){ verdict='بی‌طرف / صبر'; vcolor='var(--gap-text-2)'; }
+    else if(score>30){ verdict='متمایل به شورت'; vcolor='var(--gap-danger)'; }
     else { verdict='سیگنال شورت'; vcolor='var(--gap-danger)'; }
 
-    // ---- signal (futures / margin) ----
-    const atrV = a[n] || price*0.005;
-    const dir = score >= 60 ? 'long' : score <= 40 ? 'short' : 'wait';
-    const entry = price;
-    const sl = dir==='long' ? entry - 1.5*atrV : entry + 1.5*atrV;
-    const tp1 = dir==='long' ? entry + 1.5*atrV : entry - 1.5*atrV;
-    const tp2 = dir==='long' ? entry + 3*atrV : entry - 3*atrV;
-    const slPct = Math.abs(entry-sl)/entry*100;
-    const atrPct = atrV/price*100;
-    const suggestLev = atrPct < 0.25 ? 10 : atrPct < 0.5 ? 7 : atrPct < 0.9 ? 5 : 3;
+    const atrV=a[n] || price*0.005;
+    const dir = score>=60 ? 'long' : score<=40 ? 'short' : 'wait';
+    const entry=price;
+    const sl = dir==='long' ? entry-1.5*atrV : entry+1.5*atrV;
+    const tp1 = dir==='long' ? entry+1.5*atrV : entry-1.5*atrV;
+    const tp2 = dir==='long' ? entry+3*atrV : entry-3*atrV;
+    const slPct=Math.abs(entry-sl)/entry*100;
+    const atrPct=atrV/price*100;
+    const suggestLev = atrPct<0.25?10:atrPct<0.5?7:atrPct<0.9?5:3;
 
-    return {closes, ma20, ma50, vma20, rsi:r, macd:m, atr:a,
+    // ---- توضیح کوتاه: چرا این سیگنال ----
+    const ph=[];
+    if(f.ma===1) ph.push('ساختار میانگین‌ها صعودی است');
+    if(f.ma===-1) ph.push('ساختار میانگین‌ها نزولی است');
+    if(f.struct===1) ph.push('ساختار بازار به بالا شکسته');
+    if(f.struct===-1) ph.push('ساختار بازار به پایین شکسته');
+    if(f.adx===1) ph.push('ADX روند صعودی را تأیید می‌کند');
+    if(f.adx===-1) ph.push('ADX روند نزولی را تأیید می‌کند');
+    if(f.adx===0) ph.push('بازار رِنج است و ADX روندی نشان نمی‌دهد');
+    if(f.rsi===1) ph.push('RSI بالای ۵۵ است');
+    if(f.rsi===-1) ph.push('RSI زیر ۴۵ است');
+    if(f.macd===1) ph.push('MACD بالای سیگنال است');
+    if(f.macd===-1) ph.push('MACD زیر سیگنال است');
+    if(f.div===1) ph.push('واگرایی مثبت RSI دیده می‌شود');
+    if(f.div===-1) ph.push('واگرایی منفی RSI دیده می‌شود');
+    if(f.mtf===1) ph.push('روند ۴ ساعته هم‌جهت است');
+    if(f.mtf===-1) ph.push('روند ۴ ساعته مخالف سیگنال است');
+    let why;
+    if(dir==='wait') why = 'امتیاز در ناحیه بی‌طرف است و نشانه‌ها هم‌جهت نیستند: ' + (ph.length?ph.slice(0,3).join('، '):'نه ساختار و نه مومنتوم جهت روشنی ندارند') + '.';
+    else why = (dir==='long'?'لانگ':'شورت') + ' چون ' + (ph.length?ph.slice(0,4).join('، '):'امتیاز از مرز عبور کرده') + '.';
+
+    const bt = backtest(c, ind);
+
+    return {closes, ma20, ma50, vma20, rsi:r, macd:m, atr:a, adx:ad, struct:st, div:dv,
       dir, entry, sl, tp1, tp2, slPct, atrPct, suggestLev,
-      price, m20, m50, vol, vma, vr, rv, score, verdict, vcolor, reasons,
+      price, m20, m50, vol, vma, vr, rv, score, verdict, vcolor, reasons, why, bt,
       trendDir, trendPct, slope, intercept, tlStart: Math.max(0,n-59),
-      hi, lo, slope20, slope50};
+      hi: Math.max(...c.slice(Math.max(0,n-40)).map(k=>k.h)),
+      lo: Math.min(...c.slice(Math.max(0,n-40)).map(k=>k.l)),
+      slope20: (m20!=null && n>=10 && ma20[n-10]) ? (m20-ma20[n-10])/ma20[n-10]*100 : 0,
+      slope50: (m50!=null && n>=10 && ma50[n-10]) ? (m50-ma50[n-10])/ma50[n-10]*100 : 0};
+  }
+
+  // آمار تاریخی: هر بار که امتیاز از مرز عبور کرده، نتیجه‌اش چه شده
+  function backtest(c, ind){
+    const n=c.length, res=[];
+    for(let i=80;i<n-1;i++){
+      const dv=divergence(c, ind.rsi, i, 60);
+      const sc=scoreAt(c, ind, i, 0, dv);
+      if(sc.score>=60 || sc.score<=40){
+        const dir=sc.score>=60?1:-1;
+        const entry=c[i].c, av=ind.atr[i]||entry*0.005;
+        const sl=dir>0?entry-1.5*av:entry+1.5*av;
+        const tp=dir>0?entry+3*av:entry-3*av;
+        let out=null;
+        for(let j=i+1;j<Math.min(n,i+41);j++){
+          const hitSL = dir>0 ? c[j].l<=sl : c[j].h>=sl;
+          const hitTP = dir>0 ? c[j].h>=tp : c[j].l<=tp;
+          if(hitSL){ out=-1; break; }
+          if(hitTP){ out=2; break; }
+        }
+        if(out!=null) res.push({i, dir, r:out, f:sc.f});
+      }
+    }
+    const wins=res.filter(t=>t.r>0).length, losses=res.length-wins;
+    const avgR = res.length ? res.reduce((s,t)=>s+t.r,0)/res.length : 0;
+    const gp=wins*2, gl=losses*1;
+    const pf = gl ? gp/gl : (gp?99:0);
+    const labels={ma:'ساختار میانگین‌ها', struct:'شکست ساختار بازار', adx:'قدرت روند (ADX)', rsi:'مومنتوم RSI', macd:'MACD', vol:'حجم بالای میانگین', div:'واگرایی RSI'};
+    const methods=Object.keys(labels).map(k=>{
+      const sub=res.filter(t=>t.f[k]===t.dir);
+      const w=sub.filter(t=>t.r>0).length;
+      return {key:k, label:labels[k], n:sub.length,
+        winRate: sub.length? w/sub.length*100 : 0,
+        avgR: sub.length? sub.reduce((s,t)=>s+t.r,0)/sub.length : 0};
+    }).filter(x=>x.n>=3).sort((a,b)=>b.avgR-a.avgR);
+    return {n:res.length, wins, losses, winRate: res.length? wins/res.length*100 : 0, avgR, pf, methods};
   }
 
   // ---------- rendering ----------
@@ -469,9 +708,9 @@
     const chgEl = $('#chg');
     chgEl.textContent = (chg>=0?'+':'') + fa(chg) + '٪ در آخرین کندل';
     chgEl.className = 'chg ' + (chg>=0?'up':'down');
-    $('#symLabel').textContent = 'XAUT / تومان (XAUTTMN) — ' + (state.tf==='1h'?'تایم‌فریم ۱ ساعته':'تایم‌فریم ۱۵ دقیقه');
-    const srcNames = {nobitex:'نوبیتکس — XAUT/IRT (تومانی)', csv:'فایل CSV تومانی'};
-    $('#srcLabel').innerHTML = `${srcNames[state.source]||''}<br>${fa(c.length)} کندل<br>قیمت تومانی، بدون تبدیل`;
+    $('#symLabel').textContent = state.symbol.replace('USDT',' / USDT') + ' — ' + (state.tf==='1h'?'تایم‌فریم ۱ ساعته':'تایم‌فریم ۱۵ دقیقه');
+    const srcNames = {nobitex:'نوبیتکس — نمودار جهانی (USDT)', csv:'فایل CSV (USDT)'};
+    $('#srcLabel').innerHTML = `${srcNames[state.source]||''}<br>${fa(c.length)} کندل<br>قیمت USDT، بدون تبدیل`;
 
     // verdict
     $('#score').textContent = fa(a.score);
@@ -481,7 +720,7 @@
     badge.textContent = a.verdict;
     badge.style.background = a.vcolor;
     badge.style.color = a.vcolor === 'var(--gap-text-2)' ? 'var(--gap-text)' : '#fff';
-    $('#verdictSub').textContent = `روند ۶۰ کندل اخیر: ${a.trendDir} (${fa(a.trendPct)}٪)`;
+    $('#verdictSub').textContent = `روند ۶۰ کندل اخیر: ${a.trendDir} (${fa1(a.trendPct)}٪)`;
 
     const ul = $('#reasons');
     ul.innerHTML = '';
@@ -496,16 +735,62 @@
     const stats = [
       ['میانگین ۲۰', a.m20!=null ? faPrice(a.m20) : '—', a.m20!=null ? (a.price>=a.m20?'قیمت بالای آن':'قیمت زیر آن') : ''],
       ['میانگین ۵۰', a.m50!=null ? faPrice(a.m50) : '—', a.m50!=null ? (a.price>=a.m50?'قیمت بالای آن':'قیمت زیر آن') : ''],
-      ['حجم / میانگین حجم', fa(a.vr)+'×', a.vr>1.5?'حجم بالا':a.vr<0.6?'حجم کم':'حجم عادی'],
-      ['RSI (۱۴)', a.rv!=null?fa(a.rv):'—', a.rv>70?'اشباع خرید':a.rv<30?'اشباع فروش':'میانه'],
+      ['حجم / میانگین حجم', fa1(a.vr)+'×', a.vr>1.5?'حجم بالا':a.vr<0.6?'حجم کم':'حجم عادی'],
+      ['RSI (۱۴)', a.rv!=null?fa1(a.rv):'—', a.rv>70?'اشباع خرید':a.rv<30?'اشباع فروش':'میانه'],
       ['ATR (۱۴)', a.atr[n]!=null?faPrice(a.atr[n]):'—', 'نوسان هر کندل'],
       ['سقف ۴۰ کندل', faPrice(a.hi), ''],
       ['کف ۴۰ کندل', faPrice(a.lo), ''],
-      ['شیب میانگین ۲۰', fa(a.slope20)+'٪', 'در ۱۰ کندل اخیر']
+      ['شیب میانگین ۲۰', fa1(a.slope20)+'٪', 'در ۱۰ کندل اخیر'],
+      ['ADX (۱۴)', a.adx.adx[n]!=null ? fa1(a.adx.adx[n]) : '—', a.adx.adx[n]>25?'روند قوی':a.adx.adx[n]<20?'رِنج':'در حال شکل‌گیری'],
+      ['ساختار بازار', a.struct.events[n] ? (a.struct.events[n].type==='CHoCH'?'CHoCH':'BOS') : (a.struct.dirAt[n]===1?'صعودی':a.struct.dirAt[n]===-1?'نزولی':'بی‌ساختار'), a.struct.events[n] ? (a.struct.events[n].dir==='up'?'شکست به بالا':'شکست به پایین') : 'آخرین وضعیت'],
+      ['واگرایی RSI', a.div.bull?'مثبت':a.div.bear?'منفی':'ندارد', 'در ۶۰ کندل اخیر'],
+      ['DI+ / DI−', a.adx.pdi[n]!=null ? fa1(a.adx.pdi[n])+' / '+fa1(a.adx.mdi[n]) : '—', a.adx.pdi[n]>a.adx.mdi[n]?'غلبه خریداران':'غلبه فروشندگان']
     ];
     $('#stats').innerHTML = stats.map(([k,v,note])=>
       `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div>${note?`<div class="k" style="margin-top:2px">${note}</div>`:''}</div>`
     ).join('');
+
+    $('#whyText').innerHTML = `<b>چرا؟</b> ${a.why}`;
+
+    // MTF card
+    const mt = state.mtf && state.mtf.symbol===state.symbol ? state.mtf : null;
+    const mtDir = mt ? (mt.dir>0?'صعودی':mt.dir<0?'نزولی':'خنثی') : '—';
+    const mtCol = mt && mt.dir>0 ? 'var(--gap-success)' : mt && mt.dir<0 ? 'var(--gap-danger)' : 'var(--gap-text-2)';
+    const mtfItems = [
+      ['روند ۴ ساعته', mtDir, mt && mt.bars ? `${fa(mt.bars)} کندل ۴ ساعته` : 'دریافت نشد'],
+      ['EMA ۵۰ (۴ساعته)', mt && mt.ema50!=null ? faPrice(mt.ema50) : '—', mt && mt.price!=null ? (mt.price>=mt.ema50?'قیمت بالای آن':'قیمت زیر آن') : ''],
+      ['شیب EMA ۵۰', mt ? fa1(mt.slope)+'٪' : '—', 'در ۶ کندل ۴ ساعته'],
+      ['هم‌جهتی با سیگنال', a.dir==='wait' ? '—' : (mt && mt.dir!==0 ? (a.dir==='long' ? (mt.dir>0?'هم‌جهت ✓':'مخالف ✗') : (mt.dir<0?'هم‌جهت ✓':'مخالف ✗')) : 'خنثی'), a.dir==='wait' ? 'سیگنالی نیست' : 'فیلتر تأیید']
+    ];
+    $('#mtfGrid').innerHTML = mtfItems.map(([k,v,note])=>
+      `<div class="kv"><div class="k">${k}</div><div class="v" style="${k==='روند ۴ ساعته'?'color:'+mtCol:''}">${v}</div>${note?`<div class="k" style="margin-top:2px">${note}</div>`:''}</div>`
+    ).join('');
+    $('#mtfNote').textContent = 'سیگنال فقط وقتی امتیاز کامل می‌گیرد که جهت آن با روند ۴ ساعته یکی باشد؛ مخالفت، ۱۰ امتیاز کم می‌کند.';
+
+    // backtest card
+    const bt = a.bt;
+    const btItems = [
+      ['تعداد معاملات تاریخی', fa(bt.n), 'روی همین کندل‌ها'],
+      ['نرخ برد', fa1(bt.winRate)+'٪', `${fa(bt.wins)} برد / ${fa(bt.losses)} باخت`],
+      ['میانگین بازده', fa1(bt.avgR)+'R', 'هر معامله (هدف ۲R، حد ضرر ۱R)'],
+      ['ضریب سوددهی', fa1(bt.pf), bt.pf>=1.3?'به‌صرفه':bt.pf>=1?'مرزی':'زیان‌ده']
+    ];
+    $('#btGrid').innerHTML = btItems.map(([k,v,note])=>
+      `<div class="kv"><div class="k">${k}</div><div class="v">${v}</div>${note?`<div class="k" style="margin-top:2px">${note}</div>`:''}</div>`
+    ).join('');
+    $('#btNote').textContent = 'شبیه‌سازی ساده: هر کندل که امتیاز از ۶۰/۴۰ عبور کرده، ورود با حد ضرر ۱٫۵×ATR و هدف ۳×ATR؛ اگر در یک کندل هم حد ضرر و هم هدف لمس شود، باخت حساب شده. تأیید ۴ ساعته در این آمار لحاظ نشده (داده تاریخی ۴ ساعته ذخیره نمی‌شود).';
+    const bm = $('#btMethods');
+    bm.innerHTML = '';
+    if (!bt.methods.length){
+      bm.innerHTML = '<li class="z"><span class="dot z"></span><span>معامله‌ی کافی برای مقایسه روش‌ها ثبت نشد.</span></li>';
+    } else {
+      bt.methods.forEach((x,idx)=>{
+        const li=document.createElement('li');
+        li.className = x.avgR>0.3 ? 'p' : x.avgR<0 ? 'n' : 'z';
+        li.innerHTML = `<span class="dot ${li.className}"></span><span><b>${idx===0?'به‌صرفه‌ترین: ':''}${x.label}</b> — ${fa(x.n)} معامله، برد ${fa1(x.winRate)}٪، میانگین ${fa1(x.avgR)}R</span>`;
+        bm.appendChild(li);
+      });
+    }
 
     renderSignal(a, c);
     drawChart(c, a);
@@ -546,7 +831,7 @@
     const calc = [
       ['حجم پوزیشن', faPrice(notional), 'ارزش قرارداد'],
       ['مارجین لازم', faPrice(margin), `با اهرم ${fa(lev)}×`],
-      ['مقدار XAUT', fa(notional/a.entry)+' اونس', ''],
+      ['مقدار دارایی', fa(notional/a.entry)+' ' + state.symbol.replace('USDT',''), ''],
       ['قیمت لیکویید', faPrice(liq), `${isLong?'زیر':'بالای'} ورود — فاصله ${fa(liqDist)}٪`]
     ];
     $('#sigCalc').innerHTML = calc.map(([k,v,note])=>
@@ -557,8 +842,8 @@
     if (liqDist < a.slPct) warn += `⚠ با اهرم ${fa(lev)}× لیکویید قبل از حد ضرر فعال می‌شود؛ اهرم را کم کن. `;
     $('#sigWarn').textContent = warn;
     $('#rateNote').textContent = state.source==='nobitex'
-      ? 'قیمت‌ها مستقیم از بازار تومانی XAUT/IRT نوبیتکس آمده‌اند؛ هیچ تبدیل دلاری در کار نیست.'
-      : 'قیمت‌ها تومانی و از فایل خودت خوانده شده‌اند.';
+      ? 'قیمت‌ها مستقیم از نمودار جهانی نوبیتکس (' + state.symbol.replace('USDT','/USDT') + ') آمده‌اند؛ هیچ تبدیل تومانی در کار نیست.'
+      : 'قیمت‌ها به USDT و از فایل خودت خوانده شده‌اند.';
   }
 
   function drawChart(c, a){
@@ -605,7 +890,7 @@
       ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(padL, yy); ctx.lineTo(padL+plotW, yy); ctx.stroke();
       ctx.fillStyle = 'rgba(128,128,128,.9)';
-      ctx.fillText(p.toLocaleString('en-US',{maximumFractionDigits:0}), padL+plotW+6, yy);
+      ctx.fillText(p.toLocaleString('en-US',{maximumFractionDigits: (pmax-pmin)<2 ? 4 : (pmax-pmin)<50 ? 2 : 0}), padL+plotW+6, yy);
     }
 
     // candles
@@ -678,6 +963,13 @@
   }
 
   // ---------- events ----------
+  $('#symSeg').addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    document.querySelectorAll('#symSeg button').forEach(x=>x.classList.remove('on'));
+    b.classList.add('on');
+    state.symbol = b.dataset.sym;
+    if (state.source !== 'csv') load(); else render();
+  });
   $('#tfSeg').addEventListener('click', e=>{
     const b = e.target.closest('button'); if(!b) return;
     document.querySelectorAll('#tfSeg button').forEach(x=>x.classList.remove('on'));
